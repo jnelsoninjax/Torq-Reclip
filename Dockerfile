@@ -1,22 +1,24 @@
+# --- Stage 1: build the React/Vite frontend ---
+FROM node:22-slim AS frontend-build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# --- Stage 2: Python backend + ffmpeg, serving the built frontend ---
 FROM python:3.14-slim
 
-# Install ffmpeg and clean up apt cache
 RUN apt-get update && \
     apt-get install -y --no-install-recommends ffmpeg && \
     rm -rf /var/lib/apt/lists/*
 
-# Set working directory
 WORKDIR /app
-
-# Copy requirements and install dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the rest of the application files
 COPY . .
+COPY --from=frontend-build /app/dist /tmp/dist
+RUN rm -rf /app/src /app/index.html && cp -r /tmp/dist/* /app/ && rm -rf /tmp/dist
 
-# Expose the application port
 EXPOSE 8899
-
-# Run the application
-CMD ["python", "reclip.py"]
