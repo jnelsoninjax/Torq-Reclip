@@ -127,11 +127,11 @@ def build_ydl_opts(fmt='mp4', format_id=None, download=False, temp_dir=None):
     elif cookie_file and os.path.exists(cookie_file):
         opts['cookiefile'] = cookie_file
 
-    if download and temp_dir:
+        if download and temp_dir:
         opts['outtmpl'] = os.path.join(temp_dir, '%(title)s.%(ext)s')
         opts['restrictfilenames'] = True
         if fmt == 'mp3':
-            opts['format'] = 'bestaudio/best'
+            opts['format'] = 'bestaudio[protocol^=https]/bestaudio/best'
             opts['postprocessors'] = [{
                 'key': 'FFmpegExtractAudio',
                 'preferredcodec': 'mp3',
@@ -139,9 +139,9 @@ def build_ydl_opts(fmt='mp4', format_id=None, download=False, temp_dir=None):
             }]
         else:
             if format_id:
-                opts['format'] = f"{format_id}+bestaudio[ext=m4a]/bestaudio/best"
+                opts['format'] = f"{format_id}+bestaudio[ext=m4a][protocol^=https]/bestaudio/best"
             else:
-                opts['format'] = 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best'
+                opts['format'] = 'bestvideo[ext=mp4][protocol^=https]+bestaudio[ext=m4a][protocol^=https]/best[ext=mp4]/best'
             opts['merge_output_format'] = 'mp4'
 
     return opts
