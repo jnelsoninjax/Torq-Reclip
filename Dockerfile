@@ -23,5 +23,6 @@ COPY . .
 COPY --from=frontend-build /app/dist /tmp/dist
 RUN rm -rf /app/src /app/index.html && cp -r /tmp/dist/* /app/ && rm -rf /tmp/dist
 
+RUN pip install --no-cache-dir --break-system-packages bgutil-ytdlp-pot-provider
 EXPOSE 8899
 CMD ["python3", "reclip.py"]
