@@ -109,8 +109,13 @@ def build_ydl_opts(fmt='mp4', format_id=None, download=False, temp_dir=None):
         'retries': 3,
         'geo_bypass': True,
         'extractor_args': {
-            'youtube': {
-                'player_client': ['web','android', 'ios']
+    'youtube': {
+        'player_client': ['web', 'android', 'ios']
+    },
+    'youtubepot-bgutilscript': {
+        'server_home': ['/opt/bgutil/server']
+    }
+},
             }
         },
         # Prevent yt-dlp from spamming stdout with progress hooks
