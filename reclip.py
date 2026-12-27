@@ -110,7 +110,7 @@ def build_ydl_opts(fmt='mp4', format_id=None, download=False, temp_dir=None):
         'geo_bypass': True,
         'extractor_args': {
             'youtube': {
-                'player_client': ['android', 'ios']
+                'player_client': ['web','android', 'ios']
             }
         },
         # Prevent yt-dlp from spamming stdout with progress hooks
