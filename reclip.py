@@ -127,7 +127,17 @@ def build_ydl_opts(fmt='mp4', format_id=None, download=False, temp_dir=None):
     elif cookie_file and os.path.exists(cookie_file):
         opts['cookiefile'] = cookie_file
 
-        if download and temp_dir:
+    browser = os.environ.get('COOKIES_FROM_BROWSER')
+    cookie_file = os.environ.get('COOKIES_FILE', 'cookies.txt')
+
+    if browser:
+        if cookie_file and os.path.exists(cookie_file):
+            logger.warning("Both COOKIES_FROM_BROWSER and COOKIES_FILE exist; preferring browser.")
+        opts['cookiesfrombrowser'] = (browser,)
+    elif cookie_file and os.path.exists(cookie_file):
+        opts['cookiefile'] = cookie_file
+
+    if download and temp_dir:
         opts['outtmpl'] = os.path.join(temp_dir, '%(title)s.%(ext)s')
         opts['restrictfilenames'] = True
         if fmt == 'mp3':
