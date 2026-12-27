@@ -99,6 +99,7 @@ def parse_ydl_error(e):
     first_line = str(e).split('\n')[0].strip()
     return {"code": "unknown", "status": 500, "title": "Something went wrong", "message": first_line}
 
+
 def build_ydl_opts(fmt='mp4', format_id=None, download=False, temp_dir=None):
     opts = {
         'quiet': True,
@@ -109,28 +110,16 @@ def build_ydl_opts(fmt='mp4', format_id=None, download=False, temp_dir=None):
         'retries': 3,
         'geo_bypass': True,
         'extractor_args': {
-    'youtube': {
-        'player_client': ['web', 'android', 'ios']
-    },
-    'youtubepot-bgutilscript': {
-        'server_home': ['/opt/bgutil/server']
-    }
-},
+            'youtube': {
+                'player_client': ['web', 'android', 'ios']
+            },
+            'youtubepot-bgutilscript': {
+                'server_home': ['/opt/bgutil/server']
             }
         },
         # Prevent yt-dlp from spamming stdout with progress hooks
         'progress_hooks': [],
     }
-
-    browser = os.environ.get('COOKIES_FROM_BROWSER')
-    cookie_file = os.environ.get('COOKIES_FILE', 'cookies.txt')
-
-    if browser:
-        if cookie_file and os.path.exists(cookie_file):
-            logger.warning("Both COOKIES_FROM_BROWSER and COOKIES_FILE exist; preferring browser.")
-        opts['cookiesfrombrowser'] = (browser,)
-    elif cookie_file and os.path.exists(cookie_file):
-        opts['cookiefile'] = cookie_file
 
     browser = os.environ.get('COOKIES_FROM_BROWSER')
     cookie_file = os.environ.get('COOKIES_FILE', 'cookies.txt')
@@ -160,6 +149,7 @@ def build_ydl_opts(fmt='mp4', format_id=None, download=False, temp_dir=None):
             opts['merge_output_format'] = 'mp4'
 
     return opts
+
 
 def _is_safe_remote_url(url):
     """Reject URLs that resolve to private, loopback, link-local,
@@ -198,9 +188,11 @@ def is_valid_format_id(format_id):
         return False
     return bool(_FORMAT_ID_RE.match(format_id))
 
+
 @app.route('/')
 def index():
     return app.send_static_file('index.html')
+
 
 @app.route('/api/cookies', methods=['POST', 'GET'])
 @require_auth
@@ -222,13 +214,14 @@ def api_cookies():
             return jsonify({"error": str(e)}), 500
     return jsonify({"error": "No cookies provided"}), 400
 
+
 @app.route('/api/info', methods=['POST'])
 @require_auth
 @limiter.limit("30/minute")
 def api_info():
     data = request.json or {}
     urls = [str(u).strip() for u in data.get('urls', []) if is_valid_url(str(u))]
-    unique_urls = list(dict.fromkeys(urls))[:25] # max 25 URLs, deduplicated natively
+    unique_urls = list(dict.fromkeys(urls))[:25]  # max 25 URLs, deduplicated natively
 
     results = []
     ydl_opts = build_ydl_opts(download=False)
@@ -272,6 +265,7 @@ def api_info():
                 })
 
     return jsonify(results)
+
 
 @app.route('/api/download', methods=['POST'])
 @require_auth
@@ -324,6 +318,7 @@ def api_download():
         else:
             status_code = 500
         return jsonify(err), status_code
+
 
 if __name__ == '__main__':
     host = os.environ.get('RECLIP_BIND_HOST', '127.0.0.1')
