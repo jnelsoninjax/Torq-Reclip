@@ -10,21 +10,21 @@ RUN npm run build
 FROM python:3.14-slim
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends ffmpeg curl unzip && \
+    apt-get install -y --no-install-recommends ffmpeg curl unzip git && \
     curl -fsSL https://deno.land/install.sh | DENO_INSTALL=/usr/local sh && \
+    git clone --single-branch --branch 2.0.2 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git /opt/bgutil && \
+    cd /opt/bgutil/server && deno install --allow-scripts=npm:canvas --frozen && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir --break-system-packages -r requirements.txt && \
-    pip install --no-cache-dir --break-system-packages -U yt-dlp
+    pip install --no-cache-dir --break-system-packages -U yt-dlp && \
+    pip install --no-cache-dir --break-system-packages bgutil-ytdlp-pot-provider
 
 COPY . .
 COPY --from=frontend-build /app/dist /tmp/dist
 RUN rm -rf /app/src /app/index.html && cp -r /tmp/dist/* /app/ && rm -rf /tmp/dist
-RUN pip install --no-cache-dir --break-system-packages -r requirements.txt && \
-    pip install --no-cache-dir --break-system-packages -U yt-dlp && \
-    pip install --no-cache-dir --break-system-packages bgutil-ytdlp-pot-provider
 
 EXPOSE 8899
 CMD ["python3", "reclip.py"]
